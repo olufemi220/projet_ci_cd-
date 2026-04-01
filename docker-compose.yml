@@ -1,0 +1,52 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: vitalsync-backend
+    env_file:
+      - .env
+    environment:
+      PORT: 3000
+      DB_HOST: database
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - database
+    networks:
+      - vitalsync-net
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: vitalsync-frontend
+    depends_on:
+      - backend
+    networks:
+      - vitalsync-net
+    ports:
+      - "8080:80"
+
+  database:
+    image: postgres:16-alpine
+    container_name: vitalsync-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - vitalsync-net
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
+
+networks:
+  vitalsync-net:
+    driver: bridge
